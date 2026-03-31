@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>総合占い診断</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --dark: #0D0B14;
+    --deep: #1A1628;
+    --surface: #231E35;
+    --text: #EDE8D8;
+    --muted: #9B94B0;
+    --accent: #F0C040;
+    --red: #E05A5A;
+    --teal: #5AC4C4;
+    --purple: #9B6FD4;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 星空背景 */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(155, 111, 212, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(90, 196, 196, 0.1) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(201, 168, 76, 0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 0.9; transform: scale(1.3); }
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ヘッダー */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .header .label {
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(26px, 6vw, 40px);
+    font-weight: 800;
+    line-height: 1.3;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #A07828);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .header .name {
+    font-size: 14px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto;
+  }
+
+  /* 星座バッジ群 */
+  .badge-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .badge {
+    background: var(--surface);
+    border: 1px solid rgba(201, 168, 76, 0.25);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .badge strong { color: var(--text); }
+
+  /* スコアサマリー */
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 20px;
+    padding: 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .score-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .score-title {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 20px;
+  }
+
+  .score-circles {
+    display: flex;
+    gap: 24px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-item { text-align: center; }
+
+  .score-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--gold-light);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-label { font-size: 11px; color: var(--muted); }
+
+  /* セクションカード */
+  .section {
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.4s; }
+  .section:nth-child(2) { animation-delay: 0.5s; }
+  .section:nth-child(3) { animation-delay: 0.6s; }
+  .section:nth-child(4) { animation-delay: 0.7s; }
+  .section:nth-child(5) { animation-delay: 0.8s; }
+
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.07);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card.good { border-left: 3px solid var(--teal); }
+  .card.bad  { border-left: 3px solid var(--red); }
+  .card.overview { border-left: 3px solid var(--gold); }
+  .card.love { border-left: 3px solid #E87DA0; }
+  .card.work { border-left: 3px solid var(--purple); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .card-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card.good .card-icon { background: rgba(90,196,196,0.15); }
+  .card.bad  .card-icon { background: rgba(224,90,90,0.15); }
+  .card.overview .card-icon { background: rgba(201,168,76,0.15); }
+  .card.love .card-icon { background: rgba(232,125,160,0.15); }
+  .card.work .card-icon { background: rgba(155,111,212,0.15); }
+
+  .card-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .card.good .card-title { color: var(--teal); }
+  .card.bad  .card-title { color: var(--red); }
+  .card.overview .card-title { color: var(--gold-light); }
+  .card.love .card-title { color: #E87DA0; }
+  .card.work .card-title { color: var(--purple); }
+
+  .trait-list { list-style: none; }
+
+  .trait-item {
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .trait-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .trait-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 13px;
+    color: var(--muted);
+    flex-shrink: 0;
+    padding-top: 2px;
+    width: 20px;
+  }
+
+  .trait-content {}
+  .trait-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .trait-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .source-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 100px;
+    margin-bottom: 6px;
+    border: 1px solid;
+  }
+
+  .card.good .source-tag { color: var(--teal); border-color: rgba(90,196,196,0.3); background: rgba(90,196,196,0.08); }
+  .card.bad  .source-tag { color: var(--red);  border-color: rgba(224,90,90,0.3);  background: rgba(224,90,90,0.08); }
+  .card.overview .source-tag { color: var(--gold); border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.08); }
+  .card.love .source-tag { color: #E87DA0; border-color: rgba(232,125,160,0.3); background: rgba(232,125,160,0.08); }
+  .card.work .source-tag { color: var(--purple); border-color: rgba(155,111,212,0.3); background: rgba(155,111,212,0.08); }
+
+  /* アドバイスブロック */
+  .advice-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.08), rgba(155,111,212,0.08));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 16px;
+  }
+
+  .advice-label {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .advice-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  /* フッター */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    color: rgba(155,148,176,0.5);
+    letter-spacing: 0.1em;
+    animation: fadeUp 1s 1s ease both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- ヘッダー -->
+  <div class="header">
+    <div class="label">✦ 総合占い診断レポート ✦</div>
+    <h1>お母さんのお見合い相手</h1>
+    <div class="name">1967年9月30日生まれ（天秤座） · 59歳</div>
+    <div class="divider"></div>
+  </div>
+
+  <!-- バッジ -->
+  <div class="badge-grid">
+    <div class="badge"><div class="dot"></div><strong>四柱推命</strong> 丁火（ひのと）</div>
+    <div class="badge"><div class="dot"></div><strong>Kin</strong> 80番</div>
+    <div class="badge"><div class="dot"></div><strong>銀河の音</strong> 音2</div>
+    <div class="badge"><div class="dot"></div><strong>太陽の紋章</strong> 黄色い太陽</div>
+    <div class="badge"><div class="dot"></div><strong>前世の紋章</strong> 白い犬</div>
+    <div class="badge"><div class="dot"></div><strong>ウェブスペル</strong> 青い嵐</div>
+    <div class="badge"><div class="dot"></div><strong>太陽星座</strong> 天秤座</div>
+    <div class="badge"><div class="dot"></div><strong>月星座</strong> 獅子座</div>
+    <div class="badge"><div class="dot"></div><strong>土星星座</strong> 牡羊座</div>
+  </div>
+
+  <!-- 概要 -->
+  <div class="section">
+    <div class="card overview">
+      <div class="card-header">
+        <div class="card-icon">🌟</div>
+        <div class="card-title">この人の本質</div>
+      </div>
+      <p style="font-size:13.5px; line-height:1.9; color:var(--muted);">
+        「黄色い太陽 × 音2 × 丁火」という組み合わせが示すのは、<strong style="color:var(--text);">温かな光で周囲を照らすリーダー気質</strong>を持ちながらも、<strong style="color:var(--text);">内側では繊細な感受性</strong>を持った人物像。天秤座の知性と月獅子の感情表現力、そして前世紋章「白い犬」が示す深い忠誠心が重なり、<em>一度信じた人・場所・価値観には全力を尽くす</em>タイプです。表向きは穏やかで社交的ですが、内には強い信念の炎を持っています。
+      </p>
+    </div>
+  </div>
+
+  <!-- いいところ -->
+  <div class="section">
+    <div class="card good">
+      <div class="card-header">
+        <div class="card-icon">✨</div>
+        <div class="card-title">いいところ（強み）</div>
+      </div>
+      <ul class="trait-list">
+
+        <li class="trait-item">
+          <div class="trait-num">01</div>
+          <div class="trait-content">
+            <div class="source-tag">黄色い太陽 × 丁火</div>
+            <div class="trait-name">人を温める包容力</div>
+            <div class="trait-desc">丁火は「ろうそくの炎」。強烈に燃え上がるより、そばにいる人をじんわり温める光。黄色い太陽と重なることで、場の雰囲気を明るくする天性の資質があります。一緒にいると「なぜか安心する」と感じさせる人です。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">02</div>
+          <div class="trait-content">
+            <div class="source-tag">天秤座 × 音2</div>
+            <div class="trait-name">バランス感覚と公平さ</div>
+            <div class="trait-desc">天秤座の本質は「調和」。音2は「挑戦」の音で二極を統合する力を持ちます。対立する意見の間に立ち、双方が納得できる着地点を見つけるのが得意。職場でも家庭でも頼れる調整役です。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">03</div>
+          <div class="trait-content">
+            <div class="source-tag">前世の紋章：白い犬</div>
+            <div class="trait-name">揺るぎない誠実さと忠誠心</div>
+            <div class="trait-desc">前世紋章「白い犬」は、愛・忠誠・奉仕の象徴。「この人」と決めたら最後まで支え続ける一途さを持ちます。裏切りや嘘が最も苦手で、誠実な関係を何より大切にします。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">04</div>
+          <div class="trait-content">
+            <div class="source-tag">月星座：獅子座</div>
+            <div class="trait-name">感情的な豊かさと表現力</div>
+            <div class="trait-desc">月獅子は感情が豊かで、愛情表現が素直。内面では「認められたい」「愛したい・愛されたい」という純粋な気持ちが強く、パートナーへのサービス精神も旺盛です。喜怒哀楽がはっきりしており、一緒にいて飽きない存在感があります。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">05</div>
+          <div class="trait-content">
+            <div class="source-tag">ウェブスペル：青い嵐</div>
+            <div class="trait-name">変化を起こす変革エネルギー</div>
+            <div class="trait-desc">「青い嵐」はマヤ暦で最も変容と浄化のエネルギーが強い紋章のひとつ。固定化した状況を動かし、新しい風を吹き込む力を持ちます。守りに入らず、常に何かを変えようとする進取の気性があります。</div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+
+  <!-- 欠点 -->
+  <div class="section">
+    <div class="card bad">
+      <div class="card-header">
+        <div class="card-icon">⚠️</div>
+        <div class="card-title">欠点・注意点</div>
+      </div>
+      <ul class="trait-list">
+
+        <li class="trait-item">
+          <div class="trait-num">01</div>
+          <div class="trait-content">
+            <div class="source-tag">天秤座 × 音2</div>
+            <div class="trait-name">決断が遅い・優柔不断になりがち</div>
+            <div class="trait-desc">天秤座の弱点は「どちらも正しい」と感じてしまい、決断を先延ばしにすること。音2の「二極を比べる」性質と合わさり、重要な場面で煮え切らない態度に見られることがあります。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">02</div>
+          <div class="trait-content">
+            <div class="source-tag">月星座：獅子座</div>
+            <div class="trait-name">承認欲求が強く、プライドが傷つきやすい</div>
+            <div class="trait-desc">月獅子は「認めてほしい」気持ちが人一倍強い。批判や軽視に対して必要以上に傷つき、感情的になることがあります。褒められると伸びる半面、否定されると急に機嫌が変わるムラっ気も。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">03</div>
+          <div class="trait-content">
+            <div class="source-tag">ウェブスペル：青い嵐 × 土星牡羊座</div>
+            <div class="trait-name">衝動的・落ち着きなく動きすぎる</div>
+            <div class="trait-desc">「青い嵐」の変革エネルギーと土星牡羊の「慎重さを学ぶ課題」が重なり、思いついたら即動いてしまう傾向があります。後先を考えずに物事を変えようとして、周囲を振り回すことも。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">04</div>
+          <div class="trait-content">
+            <div class="source-tag">白い犬 × 丁火</div>
+            <div class="trait-name">依存・執着になりやすい</div>
+            <div class="trait-desc">忠誠心が深い分、「この人だけ」という依存や執着に転じやすいのが白い犬の影。丁火も愛した対象に注ぎすぎる面があり、相手が離れたときのダメージが大きく、切り替えが難しくなることがあります。</div>
+          </div>
+        </li>
+
+        <li class="trait-item">
+          <div class="trait-num">05</div>
+          <div class="trait-content">
+            <div class="source-tag">土星星座：牡羊座</div>
+            <div class="trait-name">「責任」「継続」に抵抗を感じる</div>
+            <div class="trait-desc">土星牡羊は「衝動性を制御し、長期的な責任を担う」ことが今世の課題。若い頃は特に、始めるのは得意でも途中で飽きたり、他者への依存が課題として現れます。年齢とともに克服されやすいテーマです。</div>
+          </div>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+
+  <!-- 恋愛 -->
+  <div class="section">
+    <div class="card love">
+      <div class="card-header">
+        <div class="card-icon">💗</div>
+        <div class="card-title">恋愛・パートナーシップ傾向</div>
+      </div>
+      <p style="font-size:13px; line-height:1.9; color:var(--muted); margin-bottom:14px;">
+        <strong style="color:#E87DA0;">「一途で情熱的、でも傷つきやすい恋愛体質」</strong><br>
+        白い犬×月獅子の組み合わせは、愛に全力投球します。パートナーを深く愛し、献身的に尽くしますが、愛されているという実感がないと不安になりやすい。感謝の言葉・スキンシップ・「特別扱い」が精神的な安定につながります。天秤座らしく「対等な関係」を理想とするため、上下関係や管理的な関係は苦手です。
+      </p>
+      <div class="advice-box">
+        <div class="advice-label">✦ ポイント</div>
+        <div class="advice-text">この人を大切にしたいなら「ちゃんと見てるよ」という小さなサインを日常的に伝えることが鍵。派手なサプライズより、毎日の小さな尊重が心の安定につながります。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 仕事 -->
+  <div class="section">
+    <div class="card work">
+      <div class="card-header">
+        <div class="card-icon">💼</div>
+        <div class="card-title">仕事・社会的な傾向</div>
+      </div>
+      <p style="font-size:13px; line-height:1.9; color:var(--muted); margin-bottom:14px;">
+        <strong style="color:var(--purple);">「人を活かすコーディネーター型」</strong><br>
+        黄色い太陽×天秤座は、組織の中で人をまとめ、能力を引き出す仕事で輝きます。Kin80は「太陽の結晶」でチームや共同体に光をもたらすエネルギー。リーダーポジションより、縁の下で皆をまとめる調整役・プロデューサー的な役割が本質に合っています。青い嵐のエネルギーから変革・新規事業・改善プロジェクトでも力を発揮します。
+      </p>
+      <div class="advice-box">
+        <div class="advice-label">✦ 向いている環境</div>
+        <div class="advice-text">細かい管理業務や孤独な作業より、人と関わりながら何かを一緒に作り上げる環境が最も力を発揮できます。感謝が見えやすい職場だとモチベーションも維持しやすいです。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    ✦ 四柱推命 · マヤ暦 · 西洋占星術 総合診断 ✦<br>
+    このレポートは複数の占術を統合した解釈です
+  </div>
+
+</div>
+
+<script>
+  // 星を生成
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*100}%;
+      width: ${size}px;
+      height: ${size}px;
+      --dur: ${2 + Math.random()*4}s;
+      --delay: ${Math.random()*5}s;
+    `;
+    container.appendChild(s);
+  }
+</script>
+</body>
+</html>
