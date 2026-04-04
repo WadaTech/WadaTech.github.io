@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ななのお母さん｜星の鑑定レポート</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;800&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --dark: #0D0B14;
+    --deep: #1A1628;
+    --surface: #231E35;
+    --surface2: #2A2440;
+    --text: #EDE8D8;
+    --muted: #9B94B0;
+    --accent: #F0C040;
+    --red: #E05A5A;
+    --teal: #5AC4C4;
+    --purple: #9B6FD4;
+    --pink: #E87DA0;
+    --blue: #6AA8D4;
+    --orange: #E89D5A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 15% 15%, rgba(155,111,212,0.18) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 80%, rgba(90,196,196,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(201,168,76,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse at 70% 10%, rgba(232,125,160,0.08) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .stars {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.85; transform: scale(1.4); }
+  }
+
+  .container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 40px 20px 100px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== ヘッダー ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.9s ease both;
+  }
+
+  .header .label {
+    font-size: 11px;
+    letter-spacing: 0.45em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(28px, 6vw, 44px);
+    font-weight: 800;
+    line-height: 1.25;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), #A07828);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .header .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 6px;
+  }
+
+  .header .meta {
+    font-size: 11.5px;
+    color: rgba(155,148,176,0.6);
+    letter-spacing: 0.08em;
+  }
+
+  .divider {
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 18px auto;
+  }
+
+  /* バッジ */
+  .badge-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s 0.25s ease both;
+  }
+
+  .badge {
+    background: var(--surface);
+    border: 1px solid rgba(201,168,76,0.22);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .badge strong { color: var(--text); }
+
+  /* ===== 章見出し ===== */
+  .chapter {
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .chapter-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    writing-mode: horizontal-tb;
+    flex-shrink: 0;
+  }
+
+  .chapter-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.5), transparent);
+  }
+
+  .chapter-title-wrap { flex-shrink: 0; }
+
+  .chapter-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(18px, 4vw, 24px);
+    font-weight: 800;
+    color: var(--gold-light);
+    margin-bottom: 2px;
+  }
+
+  .chapter-sub {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.2em;
+  }
+
+  /* ===== カード共通 ===== */
+  .card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px 32px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent);
+  }
+
+  .card.accent-teal { border-left: 3px solid var(--teal); }
+  .card.accent-gold { border-left: 3px solid var(--gold); }
+  .card.accent-purple { border-left: 3px solid var(--purple); }
+  .card.accent-pink { border-left: 3px solid var(--pink); }
+  .card.accent-red { border-left: 3px solid var(--red); }
+  .card.accent-blue { border-left: 3px solid var(--blue); }
+  .card.accent-orange { border-left: 3px solid var(--orange); }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .card.accent-teal .card-icon { background: rgba(90,196,196,0.15); }
+  .card.accent-gold .card-icon { background: rgba(201,168,76,0.15); }
+  .card.accent-purple .card-icon { background: rgba(155,111,212,0.15); }
+  .card.accent-pink .card-icon { background: rgba(232,125,160,0.15); }
+  .card.accent-red .card-icon { background: rgba(224,90,90,0.15); }
+  .card.accent-blue .card-icon { background: rgba(106,168,212,0.15); }
+  .card.accent-orange .card-icon { background: rgba(232,157,90,0.15); }
+
+  .card-title-block {}
+  .card-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .card.accent-teal .card-title { color: var(--teal); }
+  .card.accent-gold .card-title { color: var(--gold-light); }
+  .card.accent-purple .card-title { color: var(--purple); }
+  .card.accent-pink .card-title { color: var(--pink); }
+  .card.accent-red .card-title { color: var(--red); }
+  .card.accent-blue .card-title { color: var(--blue); }
+  .card.accent-orange .card-title { color: var(--orange); }
+
+  .card-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+  }
+
+  .card-body {
+    font-size: 13.5px;
+    line-height: 1.95;
+    color: var(--muted);
+  }
+
+  .card-body strong { color: var(--text); font-weight: 500; }
+  .card-body em { font-style: normal; color: var(--gold-light); }
+
+  /* ソースタグ */
+  .source-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 100px;
+    margin-bottom: 6px;
+    border: 1px solid rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+
+  /* ハウス項目リスト */
+  .house-list { list-style: none; }
+
+  .house-item {
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .house-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .house-item:first-child { padding-top: 0; }
+
+  .house-marker {
+    width: 32px;
+    flex-shrink: 0;
+    padding-top: 3px;
+  }
+
+  .house-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+
+  .house-content {}
+  .house-name {
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .house-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .house-desc strong { color: var(--text); font-weight: 500; }
+
+  /* アドバイスボックス */
+  .advice-box {
+    background: linear-gradient(135deg, rgba(201,168,76,0.07), rgba(155,111,212,0.07));
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-top: 18px;
+  }
+
+  .advice-label {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .advice-text {
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+
+  .advice-text strong { color: var(--text); }
+
+  /* 転機タイムライン */
+  .timeline { position: relative; padding-left: 24px; }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(180deg, var(--gold), rgba(201,168,76,0.1));
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .tl-item:last-child { margin-bottom: 0; }
+
+  .tl-dot {
+    position: absolute;
+    left: -29px;
+    top: 4px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2px solid var(--dark);
+    box-shadow: 0 0 8px rgba(201,168,76,0.6);
+  }
+
+  .tl-dot.future {
+    background: var(--purple);
+    box-shadow: 0 0 8px rgba(155,111,212,0.6);
+  }
+
+  .tl-period {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+
+  .tl-period.future { color: var(--purple); }
+
+  .tl-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .tl-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.85;
+  }
+
+  .tl-desc strong { color: var(--text); }
+
+  /* 「まだ知らない自分」カード */
+  .revelation-card {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .revelation-card::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.08), transparent);
+    pointer-events: none;
+  }
+
+  .rev-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: rgba(201,168,76,0.12);
+    position: absolute;
+    top: 16px; right: 24px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  .rev-label {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .rev-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+
+  .rev-body {
+    font-size: 13px;
+    line-height: 1.95;
+    color: var(--muted);
+  }
+
+  .rev-body strong { color: var(--text); font-weight: 500; }
+  .rev-body em { font-style: normal; color: var(--gold-light); }
+
+  .rev-quote {
+    background: rgba(201,168,76,0.06);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  /* 総括テーブル */
+  .summary-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 16px;
+  }
+
+  .summary-table th, .summary-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .summary-table th {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    font-weight: 400;
+    background: rgba(201,168,76,0.05);
+  }
+
+  .summary-table td { color: var(--muted); }
+  .summary-table td:first-child { color: var(--text); font-weight: 500; }
+  .summary-table tr:last-child td { border-bottom: none; }
+
+  /* 締めのメッセージ */
+  .closing {
+    text-align: center;
+    padding: 48px 24px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .closing-quote {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(15px, 3.5vw, 19px);
+    font-weight: 600;
+    color: var(--gold-light);
+    line-height: 1.9;
+    margin-bottom: 20px;
+  }
+
+  .closing-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* フッター */
+  .footer {
+    text-align: center;
+    margin-top: 48px;
+    font-size: 11px;
+    color: rgba(155,148,176,0.45);
+    letter-spacing: 0.12em;
+    animation: fadeUp 1s 1s ease both;
+  }
+
+  /* アニメーション */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .chapter:nth-child(1) { animation-delay: 0.3s; }
+  .chapter:nth-child(2) { animation-delay: 0.5s; }
+  .chapter:nth-child(3) { animation-delay: 0.7s; }
+
+  /* レスポンシブ */
+  @media (max-width: 600px) {
+    .card { padding: 20px 18px; }
+    .revelation-card { padding: 24px 20px; }
+    .rev-num { font-size: 36px; }
+    .summary-table th, .summary-table td { padding: 10px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- ヘッダー -->
+  <div class="header">
+    <div class="label">✦ 星の鑑定レポート ✦</div>
+    <h1>ななのお母さん</h1>
+    <div class="subtitle">1966年4月1日生まれ（牡羊座）· 60歳</div>
+    <div class="meta">出生時刻 17:50 ／ 北海道（経度141.20 緯度43.35）</div>
+    <div class="divider"></div>
+    <div class="meta">コッホ・ハウスシステム ／ 四柱推命 ／ 西洋占星術 統合鑑定</div>
+  </div>
+
+  <!-- バッジ -->
+  <div class="badge-grid">
+    <div class="badge"><div class="dot"></div><strong>ASC</strong> 天秤座 10度</div>
+    <div class="badge"><div class="dot"></div><strong>MC</strong> 蟹座</div>
+    <div class="badge"><div class="dot"></div><strong>太陽</strong> 牡羊座 7H</div>
+    <div class="badge"><div class="dot"></div><strong>火星</strong> 牡羊座 7H</div>
+    <div class="badge"><div class="dot"></div><strong>月</strong> 獅子座 11H</div>
+    <div class="badge"><div class="dot"></div><strong>木星</strong> 双子座 9H</div>
+    <div class="badge"><div class="dot"></div><strong>土星・水星</strong> 魚座 6H</div>
+    <div class="badge"><div class="dot"></div><strong>天王星・冥王星</strong> 乙女座 12H</div>
+  </div>
+
+
+  <!-- ===== 第一章：出生図鑑定 ===== -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">CHAPTER ONE</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">出生図鑑定</div>
+        <div class="chapter-sub">ペルソナ · ハウス構造 · 心理ダイナミズム</div>
+      </div>
+    </div>
+
+    <!-- ASC & MC -->
+    <div class="card accent-gold">
+      <div class="card-header">
+        <div class="card-icon">⚖️</div>
+        <div class="card-title-block">
+          <div class="card-title">ペルソナと社会的使命</div>
+          <div class="card-subtitle">ASC · MC</div>
+        </div>
+      </div>
+      <ul class="house-list">
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">🌅</div></div>
+          <div class="house-content">
+            <div class="house-name">ASC：天秤座 10度｜関係性の中で自己を確立する</div>
+            <div class="house-desc">
+              生まれながらに<strong>場の空気を読み、バランスを取り、美的秩序を守ろうとする衝動</strong>を持っています。「どう見られるか」「この関係は公平か」という問いが無意識の行動原理に。<br><br>
+              ASCの支配星・金星は水瓶座5ハウスに在住。<strong>「型にはまらない優雅さ」</strong>を持つ方です。自分らしい美を表現するのに若干の内的葛藤を経る傾向があります。
+            </div>
+          </div>
+        </li>
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">🌙</div></div>
+          <div class="house-content">
+            <div class="house-name">MC：蟹座｜養育と感情的ケアが天職のシグニフィケーター</div>
+            <div class="house-desc">
+              <strong>「養育・保護・家庭・感情的ケア」を通じて社会に貢献することがこの方の天職。</strong>組織の中での「母性的な包容力」が評価される場面が多いでしょう。<br><br>
+              MCの支配星・月は獅子座11ハウスに在住。公的な場での温かいリーダーシップが、社会的使命と深く結びついています。
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 7H -->
+    <div class="card accent-pink">
+      <div class="card-header">
+        <div class="card-icon">🔥</div>
+        <div class="card-title-block">
+          <div class="card-title">第7ハウス（牡羊座）</div>
+          <div class="card-subtitle">太陽 11度 ＆ 火星 17度 ── 人生最重要テーマ</div>
+        </div>
+      </div>
+      <div class="card-body">
+        コッホ図において最も注目すべき配置。<strong>自己の本質（太陽）と行動力（火星）がともにパートナーシップのハウスに在住</strong>しています。
+      </div>
+      <ul class="house-list" style="margin-top:16px;">
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">☀️</div></div>
+          <div class="house-content">
+            <div class="house-name">太陽の7ハウス</div>
+            <div class="house-desc">自己実現のエネルギーが「他者との関係」を通じてしか発揮されにくい構造。パートナーと関わることで初めて自分が誰であるかを知る——という人生のパターン。<strong>「一人では完結しない、関係の中で輝く人」</strong>というアーキタイプを形成します。</div>
+          </div>
+        </li>
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">⚔️</div></div>
+          <div class="house-content">
+            <div class="house-name">火星の7ハウス</div>
+            <div class="house-desc">行動・主張・競争心もパートナーシップの場に向かいます。<strong>穏やかに見えて、一対一では驚くほど直接的・勝負的になる</strong>という側面が浮かびます。太陽と火星のコンジャンクション（約6.38度）は、圧倒的な生命力と意志の強さをパートナーシップの場に注ぎ込みます。</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 12H -->
+    <div class="card accent-purple">
+      <div class="card-header">
+        <div class="card-icon">🌌</div>
+        <div class="card-title-block">
+          <div class="card-title">第12ハウス（乙女座）</div>
+          <div class="card-subtitle">天王星 16度59分 ＆ 冥王星 16度54分 ── 差0.05度の合</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <strong>天王星と冥王星がほぼ同度数で合（コンジャンクション）</strong>——これは「内的革命」の配置です。<br><br>
+        表面的には穏やかで協調的（天秤ASC）に見えても、内側では<strong>強烈な独自性・既存秩序への反発</strong>を抱えています。意識の表面では安定を求めながらも、魂の深いところで絶えず変容を求めている方です。<br><br>
+        冥王星の12ハウスは、人生において<em>喪失・手放し・死と再生のテーマが繰り返される</em>傾向を示します。外からは見えない深いところで常に「脱皮」が行われています。
+      </div>
+    </div>
+
+    <!-- 6H -->
+    <div class="card accent-teal">
+      <div class="card-header">
+        <div class="card-icon">⚖️</div>
+        <div class="card-title-block">
+          <div class="card-title">第6ハウス（魚座）</div>
+          <div class="card-subtitle">土星 22度48分 ＆ 水星 23度10分（逆行） ── 差0.62度の合</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <strong>「言葉への厳しさ・慎重さ・深い内省」</strong>を示す配置。無駄なことを言わないが、一度話し始めると深く本質的なことを語れる方です。<br><br>
+        水星逆行×魚座の影響で、<em>言葉を発するまでに時間がかかったり、言いたいことがうまく言語化できない</em>という経験を持ちやすいです。思考は外に向かうより内側で深く循環する傾向があります。
+      </div>
+    </div>
+
+    <!-- 11H & 9H -->
+    <div class="card accent-blue">
+      <div class="card-header">
+        <div class="card-icon">✨</div>
+        <div class="card-title-block">
+          <div class="card-title">第11・9ハウス</div>
+          <div class="card-subtitle">月（獅子座 11H） ＆ 木星（双子座 9H）</div>
+        </div>
+      </div>
+      <ul class="house-list">
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">🦁</div></div>
+          <div class="house-content">
+            <div class="house-name">月 ／ 獅子座11ハウス</div>
+            <div class="house-desc">感情的な充足感が、<strong>集団・友人・社会的なつながりの中での輝きによって満たされる</strong>構造。「人から頼られること」「自分が与える側であること」が感情的な安心の源泉。</div>
+          </div>
+        </li>
+        <li class="house-item">
+          <div class="house-marker"><div class="house-icon">♃</div></div>
+          <div class="house-content">
+            <div class="house-name">木星 ／ 双子座9ハウス</div>
+            <div class="house-desc"><strong>高い知的好奇心と、生涯を通じた学びへの情熱。</strong>外国・遠方への関心、または哲学・高次の知識に触れることで人生が豊かになるでしょう。</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 心理ダイナミズム -->
+    <div class="card accent-gold">
+      <div class="card-header">
+        <div class="card-icon">🪞</div>
+        <div class="card-title-block">
+          <div class="card-title">心理ダイナミズム</div>
+          <div class="card-subtitle">コッホ的・構造分析</div>
+        </div>
+      </div>
+      <div class="card-body">
+        この出生図における最大の「偏り」は、<strong>「自己（太陽・火星）が7ハウスに集中し、自分自身のハウスである1ハウスがほぼ空位」</strong>という構造です。<br><br>
+        <em>「自分が誰であるかを、自分だけでは定義しにくい」</em>という根本的なテーマ。これは弱さではなく、「関係性の専門家」としての才能の源です。しかし重要な関係が変化・崩壊した時に、「では自分は何者か」という根源的な問いに直面する局面があります。
+      </div>
+      <div class="advice-box">
+        <div class="advice-label">✦ 星が語る本質</div>
+        <div class="advice-text"><strong>傷ついた経験の数だけ、あなたは深くなっている。そしてその深さが、誰かの人生を救う言葉になる。</strong></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== 第二章：転機の鑑定 ===== -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">CHAPTER TWO</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">転機の鑑定</div>
+        <div class="chapter-sub">60歳までの回顧 ＆ 60歳以降の展望</div>
+      </div>
+    </div>
+
+    <div class="card accent-red" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="card-icon">🔴</div>
+        <div class="card-title-block">
+          <div class="card-title">60歳以前の大きな転機（回顧）</div>
+          <div class="card-subtitle">トランジット分析 ／ コッホ・ハウスシステム準拠</div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-period">🔴 20〜22歳頃（1986〜1988年）</div>
+          <div class="tl-title">土星リターン前夜 × 冥王星の12H活性</div>
+          <div class="tl-desc">7ハウスの太陽・火星が強く照らされる時期。<strong>最初の重大なパートナーシップの形成または崩壊。</strong>「自分は誰と生きるのか」という問いが人生で初めてリアルになる局面。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-period">🔴 28〜30歳頃（1994〜1996年）</div>
+          <div class="tl-title">土星リターン（魚座6H）</div>
+          <div class="tl-desc">土星が出生地点（魚座22度）に戻る、人生初の土星回帰。<strong>仕事や身体に関わる大きな試練・責任の重圧</strong>を経験したはずです。「このまま続けていいのか」という問い直しの時期。水星も同ハウスにあるため、言葉・書類に関するトラブルや転換も重なりやすい時期です。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-period">🔴 36〜38歳頃（2002〜2004年）</div>
+          <div class="tl-title">冥王星が7ハウスへ接近 × 土星オポジション</div>
+          <div class="tl-desc"><strong>重要な対人・パートナーシップの激変期。</strong>既存の重要な関係が「終わる・変容する・権力構造が変わる」いずれかの形で大きく揺れます。結婚・離婚・別居・関係の再定義など、人生の方向を決定づける出来事が起きやすい局面です。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-period">🔴 57〜58歳頃（2023〜2024年）</div>
+          <div class="tl-title">二度目の土星リターン（魚座6H）</div>
+          <div class="tl-desc">約29年ぶりに土星が出生地点に戻る第二次土星回帰。「自分の人生の仕事は何だったのか」「これからの健康をどう整えるか」という棚卸しの時期。<strong>長年の仕事・役割の一区切り</strong>を感じた時期でもあるでしょう。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card accent-purple">
+      <div class="card-header">
+        <div class="card-icon">🌕</div>
+        <div class="card-title-block">
+          <div class="card-title">60歳以降の転機</div>
+          <div class="card-subtitle">これからの星の配置が語るもの</div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot future"></div>
+          <div class="tl-period future">🌕 60〜61歳（2026〜2027年）</div>
+          <div class="tl-title">木星が蟹座→MCと同サイン</div>
+          <div class="tl-desc">現在進行中の転機。MCと同サインの木星は<strong>社会的な役割・天職に関して新しい扉が開く時期</strong>です。「養育・ケア・家族的なつながり」に関わる新しいフェーズへの移行——孫の誕生・家族の再統合・地域コミュニティでの役割獲得など——が人生の次の章を開きます。<br><br>
+          <em>「与える側から、さらに深く与える側へ」という質的な変化の始まり。</em></div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot future"></div>
+          <div class="tl-period future">🌕 62〜63歳（2028〜2029年）</div>
+          <div class="tl-title">土星が牡羊座へ：7H太陽・火星と合</div>
+          <div class="tl-desc"><strong>今後最大の転機の一つ。</strong>7ハウスの太陽（11度）と火星（17度）を土星が順に通過。<br><br>
+          パートナーシップと自己存在の根本的な再構築。「自分は本当に何を求めていたのか」という問いが鮮明になります。この時期は苦しさを伴うこともありますが、それは<strong>「本当の意味での自立」への通過儀礼</strong>です。天秤ASC・7H太陽という構造を生きてきたこの方が、初めて「自分のための自分」を発見する可能性を秘めた時期。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot future"></div>
+          <div class="tl-period future">🌕 65〜67歳（2031〜2033年）</div>
+          <div class="tl-title">冥王星が水瓶座を深く進行：5H金星に接近</div>
+          <div class="tl-desc"><strong>「本当に自分が美しいと感じるもの・愛したいものへの覚醒」</strong>をもたらします。<br><br>
+          長年抑えていた創造的な自己表現への解放。「誰かのため」ではなく<em>「自分のための喜びを初めて許可する」</em>感覚。この時期に始めることや出会う人・作品・場所が、残りの人生の精神的な柱になる可能性が高いです。</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot future"></div>
+          <div class="tl-period future">🌕 70歳以降（2036年〜）</div>
+          <div class="tl-title">木星が7ハウスの太陽・火星と重なるサイクル</div>
+          <div class="tl-desc">70代においてこの配置が示すのは、<strong>人生の深い部分での和解と統合</strong>です。長年の関係における感謝と赦し。家族・孫世代との豊かなつながりの成熟。「与えることで満たされる」という天秤ASCの本質が、最も美しく結実する時期。</div>
+        </div>
+      </div>
+      <div class="advice-box">
+        <div class="advice-label">✦ 総括：60代以降の人生テーマ</div>
+        <div class="advice-text">
+          <strong>20〜50代：「関係の中で自分を知る旅」</strong><br>
+          <strong>60代〜　：「関係を超えて、自分に還る旅」</strong><br><br>
+          人生後半は、ようやく「自分のために生きる許可」を自分自身に与える時間です。
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== 第三章：まだ知らない自分 ===== -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <div class="chapter-num">CHAPTER THREE</div>
+      <div class="chapter-line"></div>
+      <div class="chapter-title-wrap">
+        <div class="chapter-title">まだ知らない自分</div>
+        <div class="chapter-sub">星が語る深層真実・5つの啓示</div>
+      </div>
+    </div>
+
+    <div class="revelation-card">
+      <div class="rev-num">01</div>
+      <div class="rev-label">✦ REVELATION</div>
+      <div class="rev-title">「穏やかな人」の仮面の下に、革命家がいる</div>
+      <div class="rev-body">
+        天秤座ASCのこの方は、周囲からおそらく<strong>「上品で、穏やかで、人当たりがいい人」</strong>として認識されているはずです。<br><br>
+        しかし星図の深部を見ると——<strong>12ハウスに天王星と冥王星がほぼ同度で合</strong>しています。無意識の底に、<em>既存の秩序を根底からひっくり返す破壊と革新のエネルギー</em>が眠っています。<br><br>
+        表面では「波風を立てたくない」と振る舞いながら、内側では「なぜこの世界はこうなっているのか」という根源的な問いと怒りが常に渦巻いています。限界を超えた瞬間に——
+        <div class="rev-quote">「あの人がそんなことを言うとは思わなかった」</div>
+        と言われた経験、きっとあるはずです。
+      </div>
+    </div>
+
+    <div class="revelation-card">
+      <div class="rev-num">02</div>
+      <div class="rev-label">✦ REVELATION</div>
+      <div class="rev-title">本当の「敵」は、外ではなく自分の中にいる</div>
+      <div class="rev-body">
+        6ハウスに<strong>土星と水星（逆行）が魚座で合</strong>しています。この組み合わせが示す、ほとんどの人が気づかない事実があります。<br><br>
+        <em>この方は、自分の言葉を自分で信じていないという無意識のパターンを持っています。</em><br><br>
+        何かを話す前に何度も頭の中で検閲し、「こんなことを言っていいのか」と疑い、結果として<strong>本当に言いたかったことを飲み込んでしまう</strong>ことが多い。<br><br>
+        胸の奥に、まだ誰にも言えていない言葉が、おそらく山ほどある。そしてその言葉の多くは、非常に鋭く、深く、本質的です。
+        <div class="rev-quote">この方の発する言葉はすべて慎重にフィルタリングされたもの——<br>つまり「出てきた言葉はすべて本物」という希少な価値を持っています。</div>
+      </div>
+    </div>
+
+    <div class="revelation-card">
+      <div class="rev-num">03</div>
+      <div class="rev-label">✦ REVELATION</div>
+      <div class="rev-title">「与える人」が、最も与えられることを恐れている</div>
+      <div class="rev-body">
+        ASC天秤座、MC蟹座、月が獅子座11ハウス——この配置が示す人生パターンは、<strong>「自分が与える側でいることで、安心感を得る」</strong>という構造です。<br><br>
+        しかしその裏面に——<em>受け取ることへの、深い抵抗感</em>があります。「してもらうのが申し訳ない」「弱みを見せたくない」「私が頼る側になってはいけない」——こういった感覚が根強くあります。<br><br>
+        本当に驚くべき事実はここです。
+        <div class="rev-quote">この方が最も成長できるのは、「与えること」ではなく<br>「受け取ること」を練習した時。</div>
+        人生後半、特に62〜63歳の土星トランジット以降——「受け取る」ことを許可した瞬間に、この方の人生は新しい次元に入ります。
+      </div>
+    </div>
+
+    <div class="revelation-card">
+      <div class="rev-num">04</div>
+      <div class="rev-label">✦ REVELATION</div>
+      <div class="rev-title">「パートナーへの情熱」の正体は、実は自分探しだった</div>
+      <div class="rev-body">
+        7ハウスに太陽と火星が合——多くの人は「パートナー運が強い人」と解釈します。しかし心理占星術的に深く読むと、全く別の事実が浮かびます。<br><br>
+        <em>この方がパートナーや重要な他者に強く惹かれる時、その情熱の本質は「相手への愛」である以上に、「相手の中に見る自分自身への憧れ」です。</em><br><br>
+        太陽が7ハウスにある人は、自分が持っているのに抑圧しているエネルギー（牡羊座的な直接性・自己主張・先頭に立つ勇気）を、パートナーの中に投影して惹かれる傾向があります。
+        <div class="rev-quote">「私が好きになった人たちは、<br>みんな私自身が本当はなりたかった姿だった」</div>
+        直接的で、自己主張が強く、先頭に立てる人——そういう相手に惹かれてきたとしたら、それは星図が「あなた自身の中にも同じ火がある」と語りかけているサインです。
+      </div>
+    </div>
+
+    <div class="revelation-card">
+      <div class="rev-num">05</div>
+      <div class="rev-label">✦ REVELATION</div>
+      <div class="rev-title">60代後半に「本当の顔」が初めて現れる</div>
+      <div class="rev-body">
+        冥王星が65〜67歳にかけて5ハウスの金星（水瓶座24度）に接近する時期——
+        <div class="rev-quote">「今まで生きてきた私」とは全く異なる自分が、<br>静かに、しかし確実に表面に出てくる。</div>
+        この方が60代後半に突然——<br><br>
+        <strong>今まで興味がなかったはずの創造的な活動</strong>（絵・文章・音楽・手仕事など）に深くはまる。<strong>「私ってこんな人間だったんだ」</strong>と自分自身が最も驚くような価値観や好みに気づく。年齢を全く感じさせない、独特のスタイルや美意識の開花——こういった現象が起きる可能性が非常に高い。<br><br>
+        <em>冥王星は「本来の自分を取り戻す星」です。長い時間をかけて蓋をしてきた本当の自分——それが60代後半に初めて、この世界に姿を現します。</em>
+      </div>
+    </div>
+
+    <!-- 総括テーブル -->
+    <div class="card accent-gold">
+      <div class="card-header">
+        <div class="card-icon">📊</div>
+        <div class="card-title-block">
+          <div class="card-title">総括：表の顔と星が語る真実</div>
+        </div>
+      </div>
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>表の顔</th>
+            <th>星が語る真実</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>穏やかで協調的</td><td>内側に革命家がいる</td></tr>
+          <tr><td>聞き上手</td><td>言えなかった言葉が山ほどある</td></tr>
+          <tr><td>与える人</td><td>受け取ることを最も恐れている</td></tr>
+          <tr><td>パートナーへの情熱</td><td>実は自分自身への憧れだった</td></tr>
+          <tr><td>「もう歳だから」</td><td>本当の自分はこれから現れる</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+
+  <!-- 締め -->
+  <div class="closing">
+    <div class="divider"></div>
+    <div class="closing-quote">
+      星は言っています。<br>
+      「あなたはまだ、自分の半分しか生きていない」と。<br><br>
+      人生後半は、ようやく「自分のために生きる許可」を<br>
+      自分自身に与える時間です。
+    </div>
+    <div class="closing-sub">
+      12ハウスで静かに回り続けてきた天王星・冥王星の革命エネルギーは、<br>
+      晩年に向けて「魂の自由」という形で開花します。
+    </div>
+  </div>
+
+  <div class="footer">
+    ✦ コッホ・ハウスシステム準拠 / 西洋占星術 · 近代心理占星術的アプローチ ✦<br>
+    このレポートは出生図データに基づく総合的な解釈です
+  </div>
+
+</div>
+
+<script>
+  // 星を生成
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 140; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.2 + 0.4;
+    s.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*100}%;
+      width: ${size}px;
+      height: ${size}px;
+      --dur: ${2 + Math.random()*4.5}s;
+      --delay: ${Math.random()*6}s;
+    `;
+    container.appendChild(s);
+  }
+</script>
+</body>
+</html>
