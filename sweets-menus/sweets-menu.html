@@ -665,7 +665,10 @@ function addToastRow() {
     } else {
       wrap.style.display = 'none';
     }
+    debounceSave();
   });
+
+  input.addEventListener('input', debounceSave);
 }
 
 // 4ステートを循環
@@ -676,6 +679,7 @@ function cycleToast(id) {
   var next = (current + 1) % 4;
   btn.dataset.state = String(next);
   img.src = (next % 2 === 0) ? IMG_FULL : IMG_HALF;
+  debounceSave();
 }
 
 function removeToastRow(id) {
@@ -688,6 +692,7 @@ function removeToastRow(id) {
     setTimeout(function() {
       row.remove();
       recalcToastHeight();
+      debounceSave();
       if (document.getElementById('toastList').children.length === 0) {
         var list = document.createElement('div');
         list.className = 'empty-toast';
@@ -699,9 +704,129 @@ function removeToastRow(id) {
   }
 }
 
+// ---- 保存・復元（localStorage / 6時間TTL） ----
+var STORAGE_KEY = 'sweets_menu_state';
+var TTL_MS = 6 * 60 * 60 * 1000; // 6時間
+
+function saveState() {
+  // ドリンク
+  var drink = {
+    temp:   document.getElementById('tempSelect').value,
+    menu:   document.getElementById('drinkSelect').value,
+    custom: document.getElementById('customDrinkInput').value
+  };
+
+  // トースト各行
+  var rows = [];
+  var list = document.getElementById('toastList');
+  Array.from(list.querySelectorAll('.toast-row')).forEach(function(row) {
+    var id    = row.id.replace('row_', '');
+    var btn   = document.getElementById('imgBtn_'         + id);
+    var sel   = document.getElementById('toastSel_'       + id);
+    var input = document.getElementById('toastCustomInput_' + id);
+    rows.push({
+      state:   btn  ? btn.dataset.state : '0',
+      topping: sel  ? sel.value         : '',
+      custom:  input ? input.value      : ''
+    });
+  });
+
+  var data = {
+    savedAt:   Date.now(),
+    toastOpen: toastOpen,
+    drink:     drink,
+    rows:      rows
+  };
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {}
+}
+
+function restoreState() {
+  var raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+  if (!raw) return;
+
+  var data;
+  try { data = JSON.parse(raw); } catch(e) { return; }
+
+  // 6時間チェック
+  if (!data.savedAt || Date.now() - data.savedAt > TTL_MS) {
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+    return;
+  }
+
+  // ドリンク復元
+  if (data.drink) {
+    var tempSel  = document.getElementById('tempSelect');
+    var drinkSel = document.getElementById('drinkSelect');
+    var customIn = document.getElementById('customDrinkInput');
+    var customWrap = document.getElementById('customDrinkWrap');
+
+    if (data.drink.temp) tempSel.value = data.drink.temp;
+    if (data.drink.menu) {
+      drinkSel.value = data.drink.menu;
+      if (data.drink.menu === '__custom__') {
+        customWrap.style.display = 'block';
+        customIn.value = data.drink.custom || '';
+      }
+    }
+  }
+
+  // トースト行を復元
+  if (data.rows && data.rows.length > 0) {
+    data.rows.forEach(function(rowData) {
+      addToastRow();
+      var id    = rowIdCounter;
+      var btn   = document.getElementById('imgBtn_'           + id);
+      var img   = document.getElementById('toastImg_'         + id);
+      var sel   = document.getElementById('toastSel_'         + id);
+      var wrap  = document.getElementById('toastCustomWrap_'  + id);
+      var input = document.getElementById('toastCustomInput_' + id);
+
+      // 焼き加減・枚数
+      var state = parseInt(rowData.state, 10) || 0;
+      btn.dataset.state = String(state);
+      img.src = (state % 2 === 0) ? IMG_FULL : IMG_HALF;
+      // 焼きステートのCSS（data-state属性で自動適用済み）
+
+      // トッピング
+      if (rowData.topping) {
+        sel.value = rowData.topping;
+        if (rowData.topping === '__custom__') {
+          wrap.style.display = 'block';
+          input.value = rowData.custom || '';
+        }
+      }
+    });
+
+    // Toast Mode を自動オープン
+    if (data.toastOpen || data.rows.length > 0) {
+      if (!toastOpen) toggleToast();
+    }
+  }
+}
+
+// 操作のたびに保存（入力系はdebounce）
+var saveTimer = null;
+function debounceSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveState, 400);
+}
+
+// ページ離脱時にも保存
+window.addEventListener('beforeunload', saveState);
+
 // ---- Init ----
 buildDrinkMenu();
 document.getElementById('toastSection').style.height = '0';
+restoreState();
+
+// ドリンク変更を監視して保存
+document.getElementById('tempSelect').addEventListener('change', debounceSave);
+document.getElementById('drinkSelect').addEventListener('change', debounceSave);
+document.getElementById('customDrinkInput').addEventListener('input', debounceSave);
+
 </script>
 </body>
 </html>
