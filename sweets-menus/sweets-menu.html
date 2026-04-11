@@ -221,7 +221,10 @@
 
   /* ===== TOAST TOGGLE BUTTON ===== */
   .toast-toggle-wrap {
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     margin: 20px auto 0;
     max-width: 520px;
     padding: 0 20px;
@@ -260,20 +263,43 @@
   .toggle-icon { font-size: 16px; transition: transform 0.3s; }
   .toast-toggle-btn.active .toggle-icon { transform: rotate(180deg); }
 
+  .clear-btn {
+    background: white;
+    border: 1.5px solid var(--blush);
+    color: var(--muted);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    padding: 10px 16px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 2px 8px rgba(199,91,110,0.08);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .clear-btn:hover {
+    border-color: var(--rose);
+    color: var(--raspberry);
+    box-shadow: 0 4px 14px rgba(199,91,110,0.16);
+    transform: translateY(-1px);
+  }
+
+  .clear-btn:active {
+    transform: scale(0.97);
+  }
+
   /* ===== TOAST SECTION ===== */
   .toast-section {
-    height: 0;
-    overflow: visible;
-    opacity: 0;
-    pointer-events: none;
-    transition: height 0.45s cubic-bezier(0.4,0,0.2,1), opacity 0.3s;
-    /* 高さはJSで制御 */
+    display: none;
   }
 
   .toast-section.open {
-    height: auto;
-    opacity: 1;
-    pointer-events: auto;
+    display: block;
+    animation: fadeUp 0.35s ease both;
   }
 
   .toast-controls {
@@ -454,6 +480,10 @@
     <span class="toggle-icon">🍞</span>
     <span>Toast Mode</span>
   </button>
+  <button class="clear-btn" onclick="clearAll()" title="すべてリセット">
+    <span>✕</span>
+    <span>Clear</span>
+  </button>
 </div>
 
 <!-- ===== DRINK CARD ===== -->
@@ -551,6 +581,7 @@ const IMG_HALF = 'toast_half.png';
 
 let toastOpen = false;
 let rowIdCounter = 0;
+let isRestoring = false;
 
 // ---- ドリンクメニュー生成 ----
 function buildDrinkMenu() {
@@ -584,36 +615,11 @@ function toggleToast() {
   var btn = document.getElementById('toastToggleBtn');
   var sec = document.getElementById('toastSection');
   btn.classList.toggle('active', toastOpen);
-
-  if (toastOpen) {
-    // 開く: scrollHeightを取得してheightをセット→auto
-    sec.style.height = sec.scrollHeight + 'px';
-    sec.classList.add('open');
-    sec.addEventListener('transitionend', function onEnd() {
-      sec.style.height = 'auto';
-      sec.removeEventListener('transitionend', onEnd);
-    });
-  } else {
-    // 閉じる: 現在のheightを固定してから0へ
-    sec.style.height = sec.scrollHeight + 'px';
-    sec.classList.remove('open');
-    requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        sec.style.height = '0';
-      });
-    });
-  }
+  sec.classList.toggle('open', toastOpen);
 }
 
-// toast-rowが追加・削除されたときにopenなら高さを再計算
-function recalcToastHeight() {
-  var sec = document.getElementById('toastSection');
-  if (toastOpen) {
-    sec.style.height = 'auto';
-    var h = sec.scrollHeight;
-    sec.style.height = h + 'px';
-  }
-}
+// 不要になったが互換のため空関数として残す
+function recalcToastHeight() {}
 
 // ---- Toast Rows ----
 function addToastRow() {
@@ -775,6 +781,7 @@ function restoreState() {
 
   // トースト行を復元
   if (data.rows && data.rows.length > 0) {
+    isRestoring = true;
     data.rows.forEach(function(rowData) {
       addToastRow();
       var id    = rowIdCounter;
@@ -799,12 +806,40 @@ function restoreState() {
         }
       }
     });
+    isRestoring = false;
 
     // Toast Mode を自動オープン
     if (data.toastOpen || data.rows.length > 0) {
-      if (!toastOpen) toggleToast();
+      toastOpen = true;
+      document.getElementById('toastToggleBtn').classList.add('active');
+      document.getElementById('toastSection').classList.add('open');
     }
   }
+}
+
+// ---- Clear All ----
+function clearAll() {
+  // ドリンクリセット
+  document.getElementById('tempSelect').value = 'hot';
+  document.getElementById('drinkSelect').selectedIndex = 0;
+  document.getElementById('customDrinkInput').value = '';
+  document.getElementById('customDrinkWrap').style.display = 'none';
+
+  // トースト行を全削除
+  var list = document.getElementById('toastList');
+  list.innerHTML = '';
+  var empty = document.createElement('div');
+  empty.className = 'empty-toast';
+  empty.id = 'toastEmpty';
+  empty.textContent = '＋ ボタンでトーストを追加';
+  list.appendChild(empty);
+  rowIdCounter = 0;
+
+  // Toast Modeを閉じる
+  if (toastOpen) toggleToast();
+
+  // localStorageも削除
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
 }
 
 // 操作のたびに保存（入力系はdebounce）
@@ -819,7 +854,6 @@ window.addEventListener('beforeunload', saveState);
 
 // ---- Init ----
 buildDrinkMenu();
-document.getElementById('toastSection').style.height = '0';
 restoreState();
 
 // ドリンク変更を監視して保存
